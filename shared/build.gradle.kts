@@ -75,6 +75,7 @@ kotlin {
             implementation(libs.coil.network.ktor)
 
             implementation(libs.navigation.compose)
+            implementation(libs.material.icons.extended)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
