@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.example.movieexplorer.core.utils.formatMovieRating
+import com.example.movieexplorer.core.utils.getMoviePosterUrl
 import com.example.movieexplorer.domain.model.Movie
 
 @Composable
@@ -27,9 +29,7 @@ fun MovieCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val posterUrl = movie.posterPath?.let {
-        "https://image.tmdb.org/t/p/w500$it"
-    }
+    val posterUrl = getMoviePosterUrl(movie.posterPath)
 
     Surface(
         modifier = modifier
@@ -68,7 +68,7 @@ fun MovieCard(
                 )
 
                 Text(
-                    text = "⭐ ${movie.voteAverage}",
+                    text = formatMovieRating(movie.voteAverage),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )

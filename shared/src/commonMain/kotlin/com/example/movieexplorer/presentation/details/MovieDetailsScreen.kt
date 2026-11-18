@@ -41,6 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.example.movieexplorer.core.utils.formatMovieRating
+import com.example.movieexplorer.core.utils.formatReleaseYear
+import com.example.movieexplorer.core.utils.formatRuntime
+import com.example.movieexplorer.core.utils.getMovieBackdropUrl
 import com.example.movieexplorer.domain.model.MovieDetails
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
@@ -96,9 +100,7 @@ private fun MovieDetailsContent(
     movieDetails: MovieDetails,
     onBackClick: () -> Unit
 ) {
-    val backdropUrl = movieDetails.backdropPath?.let {
-        "https://image.tmdb.org/t/p/w780$it"
-    }
+    val backdropUrl = getMovieBackdropUrl(movieDetails.backdropPath)
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
@@ -181,7 +183,7 @@ private fun MovieDetailsContent(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = ((movieDetails.voteAverage * 10).roundToInt() / 10.0).toString(),
+                            text = formatMovieRating(movieDetails.voteAverage),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onBackground
@@ -189,18 +191,18 @@ private fun MovieDetailsContent(
                     }
 
                     Text(
-                        text = movieDetails.releaseDate.take(4),
+                        text = formatReleaseYear(movieDetails.releaseDate),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.LightGray
                     )
 
-                    Text(
-                        text = movieDetails.runtime?.let { runtime ->
-                            "${runtime / 60}h ${runtime % 60}m"
-                        } ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.LightGray
-                    )
+                    formatRuntime(movieDetails.runtime)?.let { runtime ->
+                        Text(
+                            text = runtime,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.LightGray
+                        )
+                    }
                 }
             }
         }
