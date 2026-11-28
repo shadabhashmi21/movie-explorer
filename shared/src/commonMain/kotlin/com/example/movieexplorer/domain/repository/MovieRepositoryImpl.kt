@@ -20,4 +20,11 @@ class MovieRepositoryImpl(
             .getMovieDetails(movieId)
             .toMovieDetails()
     }
+
+    override suspend fun getMovieTrailer(movieId: Int): List<MovieTrailer>{
+        return movieApi
+            .getMovieTrailers(movieId)
+            .results
+            .map { it.toMovieTrailer() }
+    }
 }

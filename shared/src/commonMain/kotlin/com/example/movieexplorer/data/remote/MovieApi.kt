@@ -1,5 +1,6 @@
 package com.example.movieexplorer.data.remote
 
+import MovieTrailerResponseDto
 import com.example.movieexplorer.data.remote.dto.MovieDetailsDto
 import com.example.movieexplorer.data.remote.dto.MovieResponseDto
 import io.ktor.client.HttpClient
@@ -8,6 +9,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.HttpResponse
 
+const val APIKey = "e3fa29ff3ccecf2807d0ae68d4c4265e"
 class MovieApi(
     private val httpClient: HttpClient
 ){
@@ -17,7 +19,7 @@ class MovieApi(
                 url {
                     parameters.append(
                         "api_key",
-                        "e3fa29ff3ccecf2807d0ae68d4c4265e"
+                        APIKey
                     )
 
                     parameters.append(
@@ -35,7 +37,20 @@ class MovieApi(
                 url {
                     parameters.append(
                         "api_key",
-                        "e3fa29ff3ccecf2807d0ae68d4c4265e"
+                        APIKey
+                    )
+                }
+            }
+            .body()
+    }
+
+    suspend fun getMovieTrailers(movieId: Int): MovieTrailerResponseDto{
+        return httpClient
+            .get("https://api.themoviedb.org/3/movie/$movieId/videos"){
+                url{
+                    parameters.append(
+                        "api_key",
+                        APIKey
                     )
                 }
             }

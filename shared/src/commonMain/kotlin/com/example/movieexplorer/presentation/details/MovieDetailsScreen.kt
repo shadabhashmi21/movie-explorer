@@ -2,6 +2,7 @@ package com.example.movieexplorer.presentation.details
 
 import MovieDetailsUiState
 import MovieDetailsViewModel
+import MovieTrailerUiState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -56,9 +57,11 @@ fun MovieDetailsScreen(
     onBackClick: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val trailerUiState by viewModel.trailerUiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieId) {
         viewModel.loadMovieDetails(movieId)
+        viewModel.loadMovieTrailer(movieId)
     }
 
     when (val state = uiState) {
@@ -77,6 +80,7 @@ fun MovieDetailsScreen(
         is MovieDetailsUiState.Success -> {
             MovieDetailsContent(
                 movieDetails = state.movie,
+                trailerUiState = trailerUiState,
                 onBackClick = onBackClick,
             )
         }
@@ -98,6 +102,7 @@ fun MovieDetailsScreen(
 @Composable
 private fun MovieDetailsContent(
     movieDetails: MovieDetails,
+    trailerUiState: MovieTrailerUiState,
     onBackClick: () -> Unit
 ) {
     val backdropUrl = getMovieBackdropUrl(movieDetails.backdropPath)
@@ -276,6 +281,58 @@ private fun MovieDetailsContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.LightGray,
                     lineHeight = 22.sp
+                )
+            }
+        }
+
+        item {
+            MovieTrailerSection(
+                trailerUiState = trailerUiState
+            )
+        }
+    }
+}
+
+@Composable
+private fun MovieTrailerSection(
+    trailerUiState: MovieTrailerUiState
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "Trailer",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        when (trailerUiState) {
+
+            is MovieTrailerUiState.Loading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
+            is MovieTrailerUiState.Success -> {
+                // We'll add the YouTube thumbnail here next.
+            }
+
+            is MovieTrailerUiState.Empty -> {
+                Text(
+                    text = "No trailer available",
+                    color = Color.LightGray
+                )
+            }
+
+            is MovieTrailerUiState.Error -> {
+                Text(
+                    text = "Unable to load trailer",
+                    color = Color.LightGray
                 )
             }
         }

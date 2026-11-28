@@ -5,13 +5,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class MovieDetailsViewModel(private val getMovieDetailsUseCase: GetMovieDetailsUseCase) :
+class MovieDetailsViewModel(
+    private val getMovieDetailsUseCase: GetMovieDetailsUseCase,
+    private val getMovieTrailerUseCase: GetMovieTrailerUseCase,
+) :
     ViewModel() {
     private val _uiState = MutableStateFlow<MovieDetailsUiState>(MovieDetailsUiState.Loading)
-
     val uiState: StateFlow<MovieDetailsUiState> = _uiState.asStateFlow()
 
-    fun loadMovieDetails(movieId: Int){
+    private val _trailerUiState = MutableStateFlow<MovieTrailerUiState>(MovieTrailerUiState.Loading)
+    val trailerUiState: StateFlow<MovieTrailerUiState> = _trailerUiState.asStateFlow()
+
+    fun loadMovieDetails(movieId: Int) {
         viewModelScope.launch {
             _uiState.value = MovieDetailsUiState.Loading
 
@@ -21,10 +26,39 @@ class MovieDetailsViewModel(private val getMovieDetailsUseCase: GetMovieDetailsU
                 _uiState.value = MovieDetailsUiState.Success(
                     movie = movie
                 )
-            }catch (e: Exception){
+            } catch (e: Exception) {
                 _uiState.value = MovieDetailsUiState.Error(
                     message = e.message ?: "Something went wrong"
                 )
+            }
+        }
+    }
+
+    fun loadMovieTrailer(movieId: Int) {
+        viewModelScope.launch {
+            _trailerUiState.value = MovieTrailerUiState.Loading
+
+            try {
+                val trailers = getMovieTrailerUseCase(movieId)
+
+                val selectedTrailer = trailers.firstOrNull {
+                    it.site.equals("YouTube", ignoreCase = true) &&
+                            it.type.equals("Trailer", ignoreCase = true) &&
+                            it.official
+                } ?: trailers.firstOrNull {
+                    it.site.equals("YouTube", ignoreCase = true) &&
+                            it.type.equals("Trailer", ignoreCase = true)
+                }
+
+                _trailerUiState.value =
+                    if (selectedTrailer != null) {
+                        MovieTrailerUiState.Success(selectedTrailer)
+                    } else {
+                        MovieTrailerUiState.Empty
+                    }
+
+            } catch (e: Exception) {
+                _trailerUiState.value = MovieTrailerUiState.Error
             }
         }
     }

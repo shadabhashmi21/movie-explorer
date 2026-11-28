@@ -16,7 +16,14 @@ val appModule = module {
 
     factory { GetMovieDetailsUseCase(get()) }
 
+    factory { GetMovieTrailerUseCase(get ()) }
+
     viewModel { HomeViewModel(get()) }
 
-    viewModel { MovieDetailsViewModel(get()) }
+    viewModel {
+        MovieDetailsViewModel(
+            getMovieDetailsUseCase = get(),
+            getMovieTrailerUseCase = get(),
+        )
+    }
 }
