@@ -18,6 +18,8 @@ kotlin {
             isStatic = true
         }
     }
+
+    applyDefaultHierarchyTemplate()
     
     android {
        namespace = "com.example.movieexplorer.shared"
