@@ -1,6 +1,7 @@
 package com.example.movieexplorer.data.remote
 
 import MovieTrailerResponseDto
+import com.example.movieexplorer.data.remote.dto.MovieCreditsDto
 import com.example.movieexplorer.data.remote.dto.MovieDetailsDto
 import com.example.movieexplorer.data.remote.dto.MovieResponseDto
 import io.ktor.client.HttpClient
@@ -47,6 +48,19 @@ class MovieApi(
     suspend fun getMovieTrailers(movieId: Int): MovieTrailerResponseDto{
         return httpClient
             .get("https://api.themoviedb.org/3/movie/$movieId/videos"){
+                url{
+                    parameters.append(
+                        "api_key",
+                        APIKey
+                    )
+                }
+            }
+            .body()
+    }
+
+    suspend fun getMovieCredits(movieId: Int): MovieCreditsDto{
+        return httpClient
+            .get("https://api.themoviedb.org/3/movie/$movieId/credits"){
                 url{
                     parameters.append(
                         "api_key",
