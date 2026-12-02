@@ -1,30 +1,33 @@
 package com.example.movieexplorer.presentation.details
 
+import MovieCreditsUiState
 import MovieDetailsUiState
 import MovieDetailsViewModel
 import MovieTrailerUiState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -39,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +54,7 @@ import com.example.movieexplorer.core.utils.formatMovieRating
 import com.example.movieexplorer.core.utils.formatReleaseYear
 import com.example.movieexplorer.core.utils.formatRuntime
 import com.example.movieexplorer.core.utils.getMovieBackdropUrl
+import com.example.movieexplorer.domain.model.CrewMember
 import com.example.movieexplorer.domain.model.MovieDetails
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -63,10 +66,12 @@ fun MovieDetailsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val trailerUiState by viewModel.trailerUiState.collectAsStateWithLifecycle()
+    val creditsUiState by viewModel.creditsUiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieId) {
         viewModel.loadMovieDetails(movieId)
         viewModel.loadMovieTrailer(movieId)
+        viewModel.loadMovieCredits(movieId)
     }
 
     when (val state = uiState) {
@@ -86,6 +91,7 @@ fun MovieDetailsScreen(
             MovieDetailsContent(
                 movieDetails = state.movie,
                 trailerUiState = trailerUiState,
+                creditsUiState = creditsUiState,
                 onBackClick = onBackClick,
             )
         }
@@ -108,6 +114,7 @@ fun MovieDetailsScreen(
 private fun MovieDetailsContent(
     movieDetails: MovieDetails,
     trailerUiState: MovieTrailerUiState,
+    creditsUiState: MovieCreditsUiState,
     onBackClick: () -> Unit
 ) {
     val backdropUrl = getMovieBackdropUrl(movieDetails.backdropPath)
@@ -291,6 +298,12 @@ private fun MovieDetailsContent(
         }
 
         item {
+            MovieCreditsSection(
+                creditsUiState = creditsUiState
+            )
+        }
+
+        item {
             MovieTrailerSection(
                 trailerUiState = trailerUiState
             )
@@ -341,6 +354,178 @@ private fun MovieTrailerSection(
                     text = "Unable to load trailer",
                     color = Color.LightGray
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MovieCreditsSection(
+    creditsUiState: MovieCreditsUiState
+) {
+    when (creditsUiState) {
+        is MovieCreditsUiState.Loading -> {
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .size(28.dp)
+            )
+        }
+
+        is MovieCreditsUiState.Success -> {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp)
+            ) {
+                Text(
+                    text = "Cast",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(
+                        items = creditsUiState.credits.cast.sortedBy {
+                            it.order
+                        }.take(15),
+                        key = { it.id }
+                    ) { castMember ->
+                        Column(
+                            modifier = Modifier.width(110.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val profileUrl = castMember.profilePath?.let {
+                                "https://image.tmdb.org/t/p/w185$it"
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(145.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color.DarkGray),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (profileUrl != null) {
+                                    AsyncImage(
+                                        model = profileUrl,
+                                        contentDescription = castMember.name,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Default.Person,
+                                        contentDescription = "Profile unavailable",
+                                        tint = Color.LightGray,
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = castMember.name,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+
+                            Text(
+                                text = castMember.character,
+                                color = Color.LightGray,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+
+                MovieCrewSection(
+                    crew = creditsUiState.credits.crew
+                )
+            }
+        }
+
+        is MovieCreditsUiState.Empty -> {
+            Text(
+                text = "No cast information available",
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+
+        is MovieCreditsUiState.Error -> {
+            Text(
+                text = "Unable to load cast information",
+                modifier = Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
+@Composable
+private fun MovieCrewSection(
+    crew: List<CrewMember>
+) {
+    val importantJobs = listOf(
+        "Director",
+        "Writer",
+        "Screenplay",
+        "Producer",
+        "Director of Photography",
+        "Original Music Composer"
+    )
+
+    val selectedCrew = crew.filter { member ->
+        member.job in importantJobs
+    }
+
+    if (selectedCrew.isNotEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 20.dp
+                ),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Crew",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            selectedCrew.forEach { member ->
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = member.name,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    Text(
+                        text = member.job,
+                        color = Color.LightGray,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
     }
