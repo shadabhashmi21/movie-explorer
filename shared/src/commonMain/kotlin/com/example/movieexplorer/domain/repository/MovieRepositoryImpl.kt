@@ -1,5 +1,7 @@
 import com.example.movieexplorer.data.remote.MovieApi
+import com.example.movieexplorer.data.remote.mapper.toMovieCredits
 import com.example.movieexplorer.data.remote.mapper.toMovieDetails
+import com.example.movieexplorer.domain.model.MovieCredits
 import com.example.movieexplorer.domain.model.MovieDetails
 
 class MovieRepositoryImpl(
@@ -26,5 +28,11 @@ class MovieRepositoryImpl(
             .getMovieTrailers(movieId)
             .results
             .map { it.toMovieTrailer() }
+    }
+
+    override suspend fun getMovieCredits(movieId: Int): MovieCredits {
+        return movieApi
+            .getMovieCredits(movieId)
+            .toMovieCredits()
     }
 }

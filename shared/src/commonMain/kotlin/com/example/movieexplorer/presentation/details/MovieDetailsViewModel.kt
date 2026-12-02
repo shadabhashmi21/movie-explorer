@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 class MovieDetailsViewModel(
     private val getMovieDetailsUseCase: GetMovieDetailsUseCase,
     private val getMovieTrailerUseCase: GetMovieTrailerUseCase,
+    private val getMovieCreditsUseCase: GetMovieCreditsUseCase,
 ) :
     ViewModel() {
     private val _uiState = MutableStateFlow<MovieDetailsUiState>(MovieDetailsUiState.Loading)
@@ -15,6 +16,9 @@ class MovieDetailsViewModel(
 
     private val _trailerUiState = MutableStateFlow<MovieTrailerUiState>(MovieTrailerUiState.Loading)
     val trailerUiState: StateFlow<MovieTrailerUiState> = _trailerUiState.asStateFlow()
+
+    private val _creditsUiState = MutableStateFlow<MovieCreditsUiState>(MovieCreditsUiState.Loading)
+    val creditsUiState: StateFlow<MovieCreditsUiState> = _creditsUiState.asStateFlow()
 
     fun loadMovieDetails(movieId: Int) {
         viewModelScope.launch {
@@ -59,6 +63,25 @@ class MovieDetailsViewModel(
 
             } catch (e: Exception) {
                 _trailerUiState.value = MovieTrailerUiState.Error
+            }
+        }
+    }
+
+    fun loadMovieCredits(movieId: Int){
+        viewModelScope.launch {
+            _creditsUiState.value = MovieCreditsUiState.Loading
+
+            try {
+                val credits = getMovieCreditsUseCase(movieId)
+
+                _creditsUiState.value =
+                    if (credits.cast.isEmpty() && credits.crew.isEmpty()){
+                        MovieCreditsUiState.Empty
+                    }else{
+                        MovieCreditsUiState.Success(credits)
+                    }
+            }catch (e: Exception){
+                _creditsUiState.value = MovieCreditsUiState.Error
             }
         }
     }

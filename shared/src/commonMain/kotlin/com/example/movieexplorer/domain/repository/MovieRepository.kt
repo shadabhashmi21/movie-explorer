@@ -1,3 +1,4 @@
+import com.example.movieexplorer.domain.model.MovieCredits
 import com.example.movieexplorer.domain.model.MovieDetails
 
 interface MovieRepository {
@@ -6,4 +7,6 @@ interface MovieRepository {
     suspend fun getMovieDetails(movieId: Int): MovieDetails
 
     suspend fun getMovieTrailer(movieId: Int): List<MovieTrailer>
+
+    suspend fun getMovieCredits(movieId: Int): MovieCredits
 }
