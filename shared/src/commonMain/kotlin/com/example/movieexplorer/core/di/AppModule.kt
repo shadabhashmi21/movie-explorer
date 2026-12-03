@@ -8,17 +8,15 @@ val appModule = module {
 
     single { MovieApi(get()) }
 
-    single<MovieRepository>{
+    single<MovieRepository> {
         MovieRepositoryImpl(get())
     }
 
     factory { GetTopRatedMoviesUseCase(get()) }
-
     factory { GetMovieDetailsUseCase(get()) }
-
-    factory { GetMovieTrailerUseCase(get ()) }
-
+    factory { GetMovieTrailerUseCase(get()) }
     factory { GetMovieCreditsUseCase(get()) }
+    factory { GetSimilarMoviesUseCase(get()) }
 
     viewModel { HomeViewModel(get()) }
 

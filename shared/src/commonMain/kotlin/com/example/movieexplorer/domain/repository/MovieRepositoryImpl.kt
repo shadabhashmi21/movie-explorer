@@ -1,8 +1,10 @@
 import com.example.movieexplorer.data.remote.MovieApi
 import com.example.movieexplorer.data.remote.mapper.toMovieCredits
 import com.example.movieexplorer.data.remote.mapper.toMovieDetails
+import com.example.movieexplorer.data.remote.mapper.toSimilarMoviesList
 import com.example.movieexplorer.domain.model.MovieCredits
 import com.example.movieexplorer.domain.model.MovieDetails
+import com.example.movieexplorer.domain.model.SimilarMovies
 
 class MovieRepositoryImpl(
     private val movieApi: MovieApi
@@ -34,5 +36,11 @@ class MovieRepositoryImpl(
         return movieApi
             .getMovieCredits(movieId)
             .toMovieCredits()
+    }
+
+    override suspend fun getSimilarMovies(movieId: Int): List<SimilarMovies> {
+        return movieApi
+            .getSimilarMovies(movieId)
+            .toSimilarMoviesList()
     }
 }
