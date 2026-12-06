@@ -46,6 +46,11 @@ fun AppNavigation(
                 movieId = route.movieId,
                 onBackClick = {
                     navController.popBackStack()
+                },
+                onMovieClick = { selectedMovieId ->
+                    navController.navigate(
+                        MovieDetailsRoute(selectedMovieId)
+                    )
                 }
             )
         }

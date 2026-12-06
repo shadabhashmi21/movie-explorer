@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,6 +67,7 @@ fun MovieDetailsScreen(
     movieId: Int,
     viewModel: MovieDetailsViewModel = koinViewModel(),
     onBackClick: () -> Unit,
+    onMovieClick: (Int) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val trailerUiState by viewModel.trailerUiState.collectAsStateWithLifecycle()
@@ -77,6 +80,8 @@ fun MovieDetailsScreen(
         viewModel.loadMovieCredits(movieId)
         viewModel.loadSimilarMovies(movieId)
     }
+
+    val listState = rememberLazyListState()
 
     when (val state = uiState) {
 
@@ -98,6 +103,8 @@ fun MovieDetailsScreen(
                 creditsUiState = creditsUiState,
                 similarMoviesUiState = similarMoviesUiState,
                 onBackClick = onBackClick,
+                onMovieClick = onMovieClick,
+                listState = listState,
             )
         }
 
@@ -121,11 +128,13 @@ private fun MovieDetailsContent(
     trailerUiState: MovieTrailerUiState,
     creditsUiState: MovieCreditsUiState,
     similarMoviesUiState: SimilarMoviesUiState,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onMovieClick: (Int) -> Unit,
+    listState: LazyListState,
 ) {
     val backdropUrl = getMovieBackdropUrl(movieDetails.backdropPath)
 
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
         item {
             Box(
                 modifier = Modifier
@@ -318,9 +327,7 @@ private fun MovieDetailsContent(
         item {
             SimilarMoviesSection(
                 similarMoviesUiState = similarMoviesUiState,
-                onMovieClick = { selectedMovieId ->
-                    // We'll implement navigation next.
-                }
+                onMovieClick = onMovieClick
             )
         }
     }
