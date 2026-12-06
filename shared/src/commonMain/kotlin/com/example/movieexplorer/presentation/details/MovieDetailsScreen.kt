@@ -4,7 +4,6 @@ import MovieCreditsUiState
 import MovieDetailsUiState
 import MovieDetailsViewModel
 import MovieTrailerUiState
-import SimilarMoviesSection
 import SimilarMoviesUiState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
