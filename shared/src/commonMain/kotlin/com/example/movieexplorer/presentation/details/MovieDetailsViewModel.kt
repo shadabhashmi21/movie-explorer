@@ -9,6 +9,7 @@ class MovieDetailsViewModel(
     private val getMovieDetailsUseCase: GetMovieDetailsUseCase,
     private val getMovieTrailerUseCase: GetMovieTrailerUseCase,
     private val getMovieCreditsUseCase: GetMovieCreditsUseCase,
+    private val getSimilarMoviesUseCase: GetSimilarMoviesUseCase,
 ) :
     ViewModel() {
     private val _uiState = MutableStateFlow<MovieDetailsUiState>(MovieDetailsUiState.Loading)
@@ -19,6 +20,10 @@ class MovieDetailsViewModel(
 
     private val _creditsUiState = MutableStateFlow<MovieCreditsUiState>(MovieCreditsUiState.Loading)
     val creditsUiState: StateFlow<MovieCreditsUiState> = _creditsUiState.asStateFlow()
+
+    private val _similarMoviesUiState =
+        MutableStateFlow<SimilarMoviesUiState>(SimilarMoviesUiState.Loading)
+    val similarMoviesUiState: StateFlow<SimilarMoviesUiState> = _similarMoviesUiState.asStateFlow()
 
     fun loadMovieDetails(movieId: Int) {
         viewModelScope.launch {
@@ -67,7 +72,7 @@ class MovieDetailsViewModel(
         }
     }
 
-    fun loadMovieCredits(movieId: Int){
+    fun loadMovieCredits(movieId: Int) {
         viewModelScope.launch {
             _creditsUiState.value = MovieCreditsUiState.Loading
 
@@ -75,13 +80,32 @@ class MovieDetailsViewModel(
                 val credits = getMovieCreditsUseCase(movieId)
 
                 _creditsUiState.value =
-                    if (credits.cast.isEmpty() && credits.crew.isEmpty()){
+                    if (credits.cast.isEmpty() && credits.crew.isEmpty()) {
                         MovieCreditsUiState.Empty
-                    }else{
+                    } else {
                         MovieCreditsUiState.Success(credits)
                     }
-            }catch (e: Exception){
+            } catch (_: Exception) {
                 _creditsUiState.value = MovieCreditsUiState.Error
+            }
+        }
+    }
+
+    fun loadSimilarMovies(movieId: Int) {
+        viewModelScope.launch {
+            _similarMoviesUiState.value = SimilarMoviesUiState.Loading
+
+            try {
+                val similarMovies = getSimilarMoviesUseCase(movieId)
+
+                _similarMoviesUiState.value =
+                    if (similarMovies.isEmpty()) {
+                        SimilarMoviesUiState.Empty
+                    } else {
+                        SimilarMoviesUiState.Success(similarMovies)
+                    }
+            } catch (_: Exception) {
+                _similarMoviesUiState.value = SimilarMoviesUiState.Error
             }
         }
     }

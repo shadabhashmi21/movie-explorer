@@ -1,10 +1,10 @@
 package com.example.movieexplorer.data.remote
 
 import MovieTrailerResponseDto
-import SimilarMoviesResponseDto
 import com.example.movieexplorer.data.remote.dto.MovieCreditsDto
 import com.example.movieexplorer.data.remote.dto.MovieDetailsDto
 import com.example.movieexplorer.data.remote.dto.MovieResponseDto
+import com.example.movieexplorer.domain.model.SimilarMoviesResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get

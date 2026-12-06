@@ -25,6 +25,7 @@ val appModule = module {
             getMovieDetailsUseCase = get(),
             getMovieTrailerUseCase = get(),
             getMovieCreditsUseCase = get(),
+            getSimilarMoviesUseCase = get(),
         )
     }
 }

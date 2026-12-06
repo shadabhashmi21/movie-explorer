@@ -4,6 +4,8 @@ import MovieCreditsUiState
 import MovieDetailsUiState
 import MovieDetailsViewModel
 import MovieTrailerUiState
+import SimilarMoviesSection
+import SimilarMoviesUiState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -67,11 +69,13 @@ fun MovieDetailsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val trailerUiState by viewModel.trailerUiState.collectAsStateWithLifecycle()
     val creditsUiState by viewModel.creditsUiState.collectAsStateWithLifecycle()
+    val similarMoviesUiState by viewModel.similarMoviesUiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieId) {
         viewModel.loadMovieDetails(movieId)
         viewModel.loadMovieTrailer(movieId)
         viewModel.loadMovieCredits(movieId)
+        viewModel.loadSimilarMovies(movieId)
     }
 
     when (val state = uiState) {
@@ -92,6 +96,7 @@ fun MovieDetailsScreen(
                 movieDetails = state.movie,
                 trailerUiState = trailerUiState,
                 creditsUiState = creditsUiState,
+                similarMoviesUiState = similarMoviesUiState,
                 onBackClick = onBackClick,
             )
         }
@@ -115,6 +120,7 @@ private fun MovieDetailsContent(
     movieDetails: MovieDetails,
     trailerUiState: MovieTrailerUiState,
     creditsUiState: MovieCreditsUiState,
+    similarMoviesUiState: SimilarMoviesUiState,
     onBackClick: () -> Unit
 ) {
     val backdropUrl = getMovieBackdropUrl(movieDetails.backdropPath)
@@ -306,6 +312,15 @@ private fun MovieDetailsContent(
         item {
             MovieTrailerSection(
                 trailerUiState = trailerUiState
+            )
+        }
+
+        item {
+            SimilarMoviesSection(
+                similarMoviesUiState = similarMoviesUiState,
+                onMovieClick = { selectedMovieId ->
+                    // We'll implement navigation next.
+                }
             )
         }
     }
