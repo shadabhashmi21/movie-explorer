@@ -1,5 +1,9 @@
 import com.example.movieexplorer.core.network.httpClient
 import com.example.movieexplorer.data.remote.MovieApi
+import com.example.movieexplorer.domain.usecase.AddMovieToWatchlistUseCase
+import com.example.movieexplorer.domain.usecase.GetWatchlistUseCase
+import com.example.movieexplorer.domain.usecase.IsMovieInWatchlistUseCase
+import com.example.movieexplorer.domain.usecase.RemoveMovieFromWatchlistUseCase
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -22,11 +26,21 @@ val appModule = module {
         get<WatchlistDatabase>().watchlistDao()
     }
 
+    single<WatchlistRepository> {
+        WatchlistRepositoryImpl(get())
+    }
+
     factory { GetTopRatedMoviesUseCase(get()) }
     factory { GetMovieDetailsUseCase(get()) }
     factory { GetMovieTrailerUseCase(get()) }
     factory { GetMovieCreditsUseCase(get()) }
     factory { GetSimilarMoviesUseCase(get()) }
+
+    // Watchlist Use Cases
+    factory { AddMovieToWatchlistUseCase(get()) }
+    factory { RemoveMovieFromWatchlistUseCase(get()) }
+    factory { GetWatchlistUseCase(get()) }
+    factory { IsMovieInWatchlistUseCase(get()) }
 
     viewModel { HomeViewModel(get()) }
 
