@@ -12,6 +12,16 @@ val appModule = module {
         MovieRepositoryImpl(get())
     }
 
+    // Room Database
+    single<WatchlistDatabase> {
+        createWatchlistDatabase(get())
+    }
+
+    // Watchlist DAO
+    single<WatchlistDao> {
+        get<WatchlistDatabase>().watchlistDao()
+    }
+
     factory { GetTopRatedMoviesUseCase(get()) }
     factory { GetMovieDetailsUseCase(get()) }
     factory { GetMovieTrailerUseCase(get()) }

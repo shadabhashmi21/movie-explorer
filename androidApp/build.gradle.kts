@@ -21,7 +21,11 @@ dependencies {
 
 android {
     namespace = "com.example.movieexplorer"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.example.movieexplorer"

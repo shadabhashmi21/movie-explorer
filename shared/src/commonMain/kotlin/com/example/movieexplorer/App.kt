@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import appModule
 import com.example.movieexplorer.core.theme.MovieExplorerTheme
+import com.example.movieexplorer.di.databaseModule
 import com.example.movieexplorer.navigation.AppNavigation
 import org.koin.compose.KoinApplication
 import org.koin.dsl.koinConfiguration
@@ -20,7 +21,14 @@ import org.koin.dsl.koinConfiguration
 @Composable
 fun App() {
     KoinApplication(
-        configuration = koinConfiguration(declaration = { modules(appModule) }),
+        configuration = koinConfiguration(
+            declaration = {
+                modules(
+                    appModule,
+                    databaseModule()
+                )
+            }
+        ),
         content = {
             MovieExplorerTheme {
 
