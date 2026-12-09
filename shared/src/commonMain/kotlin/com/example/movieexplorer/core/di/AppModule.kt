@@ -52,4 +52,13 @@ val appModule = module {
             getSimilarMoviesUseCase = get(),
         )
     }
+
+    viewModel {
+        WatchlistViewModel(
+            addMovieToWatchlistUseCase = get(),
+            removeMovieFromWatchlistUseCase = get(),
+            getWatchlistUseCase = get(),
+            isMovieInWatchlistUseCase = get()
+        )
+    }
 }
