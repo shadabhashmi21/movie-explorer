@@ -5,6 +5,7 @@ import MovieDetailsUiState
 import MovieDetailsViewModel
 import MovieTrailerUiState
 import SimilarMoviesUiState
+import WatchlistMovieEntity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,12 +74,14 @@ fun MovieDetailsScreen(
     val trailerUiState by viewModel.trailerUiState.collectAsStateWithLifecycle()
     val creditsUiState by viewModel.creditsUiState.collectAsStateWithLifecycle()
     val similarMoviesUiState by viewModel.similarMoviesUiState.collectAsStateWithLifecycle()
+    val isInWatchlist by viewModel.isInWatchlist.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieId) {
         viewModel.loadMovieDetails(movieId)
         viewModel.loadMovieTrailer(movieId)
         viewModel.loadMovieCredits(movieId)
         viewModel.loadSimilarMovies(movieId)
+        viewModel.observeWatchlistStatus(movieId)
     }
 
     val listState = rememberLazyListState()
@@ -104,6 +108,22 @@ fun MovieDetailsScreen(
                 onBackClick = onBackClick,
                 onMovieClick = onMovieClick,
                 listState = listState,
+                isInWatchlist = isInWatchlist,
+                onWatchlistClick = {
+                    if (isInWatchlist) {
+                        viewModel.removeFromWatchlist(state.movie.id)
+                    } else {
+                        viewModel.addToWatchlist(
+                            WatchlistMovieEntity(
+                                id = state.movie.id,
+                                title = state.movie.title,
+                                posterPath = state.movie.posterPath,
+                                voteAverage = state.movie.voteAverage,
+                                releaseDate = state.movie.releaseDate
+                            )
+                        )
+                    }
+                },
             )
         }
 
@@ -130,6 +150,8 @@ private fun MovieDetailsContent(
     onBackClick: () -> Unit,
     onMovieClick: (Int) -> Unit,
     listState: LazyListState,
+    isInWatchlist: Boolean,
+    onWatchlistClick: () -> Unit,
 ) {
     val backdropUrl = getMovieBackdropUrl(movieDetails.backdropPath)
 
@@ -235,6 +257,11 @@ private fun MovieDetailsContent(
                         )
                     }
                 }
+
+                WatchlistButton(
+                    isInWatchlist = isInWatchlist,
+                    onClick = onWatchlistClick
+                )
             }
         }
 
@@ -549,5 +576,24 @@ private fun MovieCrewSection(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun WatchlistButton(
+    isInWatchlist: Boolean,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = if (isInWatchlist) {
+                "Remove from Watchlist"
+            } else {
+                "Add to Watchlist"
+            }
+        )
     }
 }

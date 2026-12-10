@@ -1,5 +1,8 @@
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.movieexplorer.domain.usecase.AddMovieToWatchlistUseCase
+import com.example.movieexplorer.domain.usecase.IsMovieInWatchlistUseCase
+import com.example.movieexplorer.domain.usecase.RemoveMovieFromWatchlistUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,6 +13,9 @@ class MovieDetailsViewModel(
     private val getMovieTrailerUseCase: GetMovieTrailerUseCase,
     private val getMovieCreditsUseCase: GetMovieCreditsUseCase,
     private val getSimilarMoviesUseCase: GetSimilarMoviesUseCase,
+    private val isMovieInWatchlistUseCase: IsMovieInWatchlistUseCase,
+    private val addMovieToWatchlistUseCase: AddMovieToWatchlistUseCase,
+    private val removeMovieFromWatchlistUseCase: RemoveMovieFromWatchlistUseCase,
 ) :
     ViewModel() {
     private val _uiState = MutableStateFlow<MovieDetailsUiState>(MovieDetailsUiState.Loading)
@@ -24,6 +30,9 @@ class MovieDetailsViewModel(
     private val _similarMoviesUiState =
         MutableStateFlow<SimilarMoviesUiState>(SimilarMoviesUiState.Loading)
     val similarMoviesUiState: StateFlow<SimilarMoviesUiState> = _similarMoviesUiState.asStateFlow()
+
+    private val _isInWatchlist = MutableStateFlow(false)
+    val isInWatchlist: StateFlow<Boolean> = _isInWatchlist.asStateFlow()
 
     fun loadMovieDetails(movieId: Int) {
         viewModelScope.launch {
@@ -107,6 +116,26 @@ class MovieDetailsViewModel(
             } catch (_: Exception) {
                 _similarMoviesUiState.value = SimilarMoviesUiState.Error
             }
+        }
+    }
+
+    fun observeWatchlistStatus(movieId: Int) {
+        viewModelScope.launch {
+            isMovieInWatchlistUseCase(movieId).collect { isSaved ->
+                _isInWatchlist.value = isSaved
+            }
+        }
+    }
+
+    fun addToWatchlist(movie: WatchlistMovieEntity){
+        viewModelScope.launch {
+            addMovieToWatchlistUseCase(movie)
+        }
+    }
+
+    fun removeFromWatchlist(movieId: Int){
+        viewModelScope.launch {
+            removeMovieFromWatchlistUseCase(movieId)
         }
     }
 }

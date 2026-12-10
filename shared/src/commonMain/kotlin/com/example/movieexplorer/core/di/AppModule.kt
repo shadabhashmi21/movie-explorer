@@ -50,6 +50,9 @@ val appModule = module {
             getMovieTrailerUseCase = get(),
             getMovieCreditsUseCase = get(),
             getSimilarMoviesUseCase = get(),
+            isMovieInWatchlistUseCase = get(),
+            addMovieToWatchlistUseCase = get(),
+            removeMovieFromWatchlistUseCase = get(),
         )
     }
 
