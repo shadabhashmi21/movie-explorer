@@ -1,5 +1,6 @@
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.example.movieexplorer.data.local.entity.WatchlistMovieEntity
 
 @Database(
     entities = [WatchlistMovieEntity::class],

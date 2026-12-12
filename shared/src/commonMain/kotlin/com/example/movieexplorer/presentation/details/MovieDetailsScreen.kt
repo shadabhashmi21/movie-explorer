@@ -5,7 +5,6 @@ import MovieDetailsUiState
 import MovieDetailsViewModel
 import MovieTrailerUiState
 import SimilarMoviesUiState
-import WatchlistMovieEntity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +61,7 @@ import com.example.movieexplorer.core.utils.getMovieBackdropUrl
 import com.example.movieexplorer.domain.model.CrewMember
 import com.example.movieexplorer.domain.model.MovieDetails
 import org.koin.compose.viewmodel.koinViewModel
+import com.example.movieexplorer.data.local.entity.WatchlistMovieEntity
 
 @Composable
 fun MovieDetailsScreen(

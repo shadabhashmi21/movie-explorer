@@ -1,5 +1,6 @@
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.movieexplorer.data.local.entity.WatchlistMovieEntity
 import com.example.movieexplorer.domain.usecase.AddMovieToWatchlistUseCase
 import com.example.movieexplorer.domain.usecase.GetWatchlistUseCase
 import com.example.movieexplorer.domain.usecase.IsMovieInWatchlistUseCase

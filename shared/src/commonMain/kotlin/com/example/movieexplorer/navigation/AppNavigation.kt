@@ -1,6 +1,7 @@
 package com.example.movieexplorer.navigation
 
 import HomeScreen
+import WatchListScreen
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -19,6 +20,9 @@ data class MovieDetailsRoute(
     val movieId: Int
 )
 
+@Serializable
+data object WatchlistRoute
+
 @Composable
 fun AppNavigation(
     navController: NavHostController = rememberNavController()
@@ -34,6 +38,9 @@ fun AppNavigation(
                     navController.navigate(
                         MovieDetailsRoute(movieId)
                     )
+                },
+                onWatchlistClick = {
+                    navController.navigate(WatchlistRoute)
                 }
             )
         }
@@ -50,6 +57,16 @@ fun AppNavigation(
                 onMovieClick = { selectedMovieId ->
                     navController.navigate(
                         MovieDetailsRoute(selectedMovieId)
+                    )
+                }
+            )
+        }
+
+        composable<WatchlistRoute> {
+            WatchListScreen(
+                onMovieClick = { movieId ->
+                    navController.navigate(
+                        MovieDetailsRoute(movieId)
                     )
                 }
             )

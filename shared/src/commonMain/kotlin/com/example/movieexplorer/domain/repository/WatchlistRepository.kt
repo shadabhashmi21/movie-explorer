@@ -1,3 +1,4 @@
+import com.example.movieexplorer.data.local.entity.WatchlistMovieEntity
 import kotlinx.coroutines.flow.Flow
 
 interface WatchlistRepository {

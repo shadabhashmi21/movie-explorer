@@ -1,7 +1,7 @@
 package com.example.movieexplorer.domain.usecase
 
-import WatchlistMovieEntity
 import WatchlistRepository
+import com.example.movieexplorer.data.local.entity.WatchlistMovieEntity
 import kotlinx.coroutines.flow.Flow
 
 class GetWatchlistUseCase(

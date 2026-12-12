@@ -1,6 +1,6 @@
 package com.example.movieexplorer.presentation.watchlist
 
-import WatchlistMovieEntity
+import com.example.movieexplorer.data.local.entity.WatchlistMovieEntity
 
 data class WatchlistUiState(
     val isLoading: Boolean = true,
