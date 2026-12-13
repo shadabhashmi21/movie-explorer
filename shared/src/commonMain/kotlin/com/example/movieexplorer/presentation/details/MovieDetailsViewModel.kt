@@ -17,8 +17,7 @@ class MovieDetailsViewModel(
     private val isMovieInWatchlistUseCase: IsMovieInWatchlistUseCase,
     private val addMovieToWatchlistUseCase: AddMovieToWatchlistUseCase,
     private val removeMovieFromWatchlistUseCase: RemoveMovieFromWatchlistUseCase,
-) :
-    ViewModel() {
+) : ViewModel() {
     private val _uiState = MutableStateFlow<MovieDetailsUiState>(MovieDetailsUiState.Loading)
     val uiState: StateFlow<MovieDetailsUiState> = _uiState.asStateFlow()
 
@@ -34,6 +33,9 @@ class MovieDetailsViewModel(
 
     private val _isInWatchlist = MutableStateFlow(false)
     val isInWatchlist: StateFlow<Boolean> = _isInWatchlist.asStateFlow()
+
+    private val _isWatchlistUpdating = MutableStateFlow(false)
+    val isWatchlistUpdating: StateFlow<Boolean> = _isWatchlistUpdating.asStateFlow()
 
     fun loadMovieDetails(movieId: Int) {
         viewModelScope.launch {
@@ -61,20 +63,20 @@ class MovieDetailsViewModel(
                 val trailers = getMovieTrailerUseCase(movieId)
 
                 val selectedTrailer = trailers.firstOrNull {
-                    it.site.equals("YouTube", ignoreCase = true) &&
-                            it.type.equals("Trailer", ignoreCase = true) &&
-                            it.official
+                    it.site.equals("YouTube", ignoreCase = true) && it.type.equals(
+                        "Trailer", ignoreCase = true
+                    ) && it.official
                 } ?: trailers.firstOrNull {
-                    it.site.equals("YouTube", ignoreCase = true) &&
-                            it.type.equals("Trailer", ignoreCase = true)
+                    it.site.equals("YouTube", ignoreCase = true) && it.type.equals(
+                        "Trailer", ignoreCase = true
+                    )
                 }
 
-                _trailerUiState.value =
-                    if (selectedTrailer != null) {
-                        MovieTrailerUiState.Success(selectedTrailer)
-                    } else {
-                        MovieTrailerUiState.Empty
-                    }
+                _trailerUiState.value = if (selectedTrailer != null) {
+                    MovieTrailerUiState.Success(selectedTrailer)
+                } else {
+                    MovieTrailerUiState.Empty
+                }
 
             } catch (e: Exception) {
                 _trailerUiState.value = MovieTrailerUiState.Error
@@ -89,12 +91,11 @@ class MovieDetailsViewModel(
             try {
                 val credits = getMovieCreditsUseCase(movieId)
 
-                _creditsUiState.value =
-                    if (credits.cast.isEmpty() && credits.crew.isEmpty()) {
-                        MovieCreditsUiState.Empty
-                    } else {
-                        MovieCreditsUiState.Success(credits)
-                    }
+                _creditsUiState.value = if (credits.cast.isEmpty() && credits.crew.isEmpty()) {
+                    MovieCreditsUiState.Empty
+                } else {
+                    MovieCreditsUiState.Success(credits)
+                }
             } catch (_: Exception) {
                 _creditsUiState.value = MovieCreditsUiState.Error
             }
@@ -108,12 +109,11 @@ class MovieDetailsViewModel(
             try {
                 val similarMovies = getSimilarMoviesUseCase(movieId)
 
-                _similarMoviesUiState.value =
-                    if (similarMovies.isEmpty()) {
-                        SimilarMoviesUiState.Empty
-                    } else {
-                        SimilarMoviesUiState.Success(similarMovies)
-                    }
+                _similarMoviesUiState.value = if (similarMovies.isEmpty()) {
+                    SimilarMoviesUiState.Empty
+                } else {
+                    SimilarMoviesUiState.Success(similarMovies)
+                }
             } catch (_: Exception) {
                 _similarMoviesUiState.value = SimilarMoviesUiState.Error
             }
@@ -128,15 +128,25 @@ class MovieDetailsViewModel(
         }
     }
 
-    fun addToWatchlist(movie: WatchlistMovieEntity){
+    fun addToWatchlist(movie: WatchlistMovieEntity) {
         viewModelScope.launch {
-            addMovieToWatchlistUseCase(movie)
+            _isWatchlistUpdating.value = true
+            try {
+                addMovieToWatchlistUseCase(movie)
+            } finally {
+                _isWatchlistUpdating.value = false
+            }
         }
     }
 
-    fun removeFromWatchlist(movieId: Int){
+    fun removeFromWatchlist(movieId: Int) {
         viewModelScope.launch {
-            removeMovieFromWatchlistUseCase(movieId)
+            _isWatchlistUpdating.value = true
+            try {
+                removeMovieFromWatchlistUseCase(movieId)
+            } finally {
+                _isWatchlistUpdating.value = false
+            }
         }
     }
 }

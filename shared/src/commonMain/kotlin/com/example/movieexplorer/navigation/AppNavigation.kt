@@ -1,7 +1,7 @@
 package com.example.movieexplorer.navigation
 
 import HomeScreen
-import WatchListScreen
+import WatchlistScreen
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -63,11 +63,14 @@ fun AppNavigation(
         }
 
         composable<WatchlistRoute> {
-            WatchListScreen(
+            WatchlistScreen(
                 onMovieClick = { movieId ->
                     navController.navigate(
                         MovieDetailsRoute(movieId)
                     )
+                },
+                onBackClick = {
+                    navController.popBackStack()
                 }
             )
         }

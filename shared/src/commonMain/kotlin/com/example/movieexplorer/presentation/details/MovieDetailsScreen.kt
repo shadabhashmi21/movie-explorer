@@ -75,6 +75,7 @@ fun MovieDetailsScreen(
     val creditsUiState by viewModel.creditsUiState.collectAsStateWithLifecycle()
     val similarMoviesUiState by viewModel.similarMoviesUiState.collectAsStateWithLifecycle()
     val isInWatchlist by viewModel.isInWatchlist.collectAsStateWithLifecycle()
+    val isWatchlistUpdating by viewModel.isWatchlistUpdating.collectAsStateWithLifecycle()
 
     LaunchedEffect(movieId) {
         viewModel.loadMovieDetails(movieId)
@@ -124,6 +125,7 @@ fun MovieDetailsScreen(
                         )
                     }
                 },
+                isWatchlistUpdating = isWatchlistUpdating,
             )
         }
 
@@ -152,6 +154,7 @@ private fun MovieDetailsContent(
     listState: LazyListState,
     isInWatchlist: Boolean,
     onWatchlistClick: () -> Unit,
+    isWatchlistUpdating: Boolean,
 ) {
     val backdropUrl = getMovieBackdropUrl(movieDetails.backdropPath)
 
@@ -260,7 +263,8 @@ private fun MovieDetailsContent(
 
                 WatchlistButton(
                     isInWatchlist = isInWatchlist,
-                    onClick = onWatchlistClick
+                    onClick = onWatchlistClick,
+                    isLoading = isWatchlistUpdating,
                 )
             }
         }
@@ -582,18 +586,27 @@ private fun MovieCrewSection(
 @Composable
 private fun WatchlistButton(
     isInWatchlist: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isLoading: Boolean
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        enabled = !isLoading
     ) {
-        Text(
-            text = if (isInWatchlist) {
-                "Remove from Watchlist"
-            } else {
-                "Add to Watchlist"
-            }
-        )
+        if(isLoading){
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp
+            )
+        }else{
+            Text(
+                text = if (isInWatchlist) {
+                    "Remove from Watchlist"
+                } else {
+                    "Add to Watchlist"
+                }
+            )
+        }
     }
 }
